@@ -1,1 +1,22 @@
 /pkg
+/.idea/copilot.data.migration.ask.xml
+/.idea/copilot.data.migration.ask2agent.xml
+/.idea/copilot.data.migration.edit.xml
+/.idea/editorJumperProjectSettings.xml
+/.idea/json_assistant_history.xml
+/bin/server
+/server
+
+# 保留项目使用的 worker 源码，继续忽略 pkg 下的本地 Go 缓存。
+!/pkg/
+/pkg/*
+!/pkg/worker/
+!/pkg/mod/
+/pkg/mod/*
+!/pkg/mod/go.mod
+
+# SQLite demo 数据文件
+*.db
+*.db-shm
+*.db-wal
+*.db-journal

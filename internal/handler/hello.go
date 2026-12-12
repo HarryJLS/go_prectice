@@ -2,6 +2,7 @@ package handler
 
 import (
 	"gin-hello-world/internal/service"
+	"log/slog"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -21,7 +22,9 @@ func (h *HelloHandler) Hello(c *gin.Context) {
 	message := h.helloService.GetHelloMessage()
 	demo, err := h.helloService.TestDemo()
 	if err != nil {
-		gin.Logger()
+		slog.ErrorContext(c.Request.Context(), "hello demo failed", "error", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "hello demo failed"})
+		return
 	}
 	c.JSON(http.StatusOK, gin.H{
 		"code":    200,

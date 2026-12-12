@@ -10,21 +10,26 @@ import (
 	"gin-hello-world/internal/handler"
 	"gin-hello-world/internal/service"
 	"github.com/google/wire"
+	"gorm.io/gorm"
+	"log/slog"
 )
 
 // Injectors from wire.go:
 
 // InitializeHandlers 初始化所有 handlers
-func InitializeHandlers() (*Handlers, error) {
+func InitializeHandlers(db *gorm.DB, logger *slog.Logger) (*Handlers, error) {
 	workerService := service.NewWorkerService()
 	helloService := service.NewHelloService(workerService)
 	helloHandler := handler.NewHelloHandler(helloService)
 	workerHandler := handler.NewWorkerHandler(workerService)
 	snowflakeHandler := handler.NewSnowflakeHandler()
+	demoService := service.NewDemoService(db, logger)
+	demoHandler := handler.NewDemoHandler(demoService, logger)
 	handlers := &Handlers{
 		HelloHandler:     helloHandler,
 		WorkerHandler:    workerHandler,
 		SnowflakeHandler: snowflakeHandler,
+		DemoHandler:      demoHandler,
 	}
 	return handlers, nil
 }
@@ -36,10 +41,11 @@ type Handlers struct {
 	HelloHandler     *handler.HelloHandler
 	WorkerHandler    *handler.WorkerHandler
 	SnowflakeHandler *handler.SnowflakeHandler
+	DemoHandler      *handler.DemoHandler
 }
 
 // ServiceSet 定义 service 层的 providers
-var ServiceSet = wire.NewSet(service.NewHelloService, service.NewWorkerService)
+var ServiceSet = wire.NewSet(service.NewHelloService, service.NewWorkerService, service.NewDemoService)
 
 // HandlerSet 定义 handler 层的 providers
-var HandlerSet = wire.NewSet(handler.NewHelloHandler, handler.NewWorkerHandler, handler.NewSnowflakeHandler)
+var HandlerSet = wire.NewSet(handler.NewHelloHandler, handler.NewWorkerHandler, handler.NewSnowflakeHandler, handler.NewDemoHandler)
